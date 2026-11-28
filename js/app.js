@@ -355,10 +355,13 @@
   }
 
   async function ensurePdf() {
-    if (globalThis.pdfjsLib && globalThis.pdfjsWorker) return;
-    await loadScript("vendor/pdf.worker.min.js");
-    await loadScript("vendor/pdf.min.js");
+    const setup = OWR.pdfWorkerSetup(document.baseURI);
+    const pdfjs = globalThis.pdfjsLib;
+    const options = pdfjs && pdfjs.GlobalWorkerOptions;
+    if (pdfjs && (globalThis.pdfjsWorker || (options && options.workerSrc))) return;
+    for (let i = 0; i < setup.scripts.length; i++) await loadScript(setup.scripts[i]);
     if (!globalThis.pdfjsLib) throw new Error("Could not start the PDF reader.");
+    if (setup.workerSrc) globalThis.pdfjsLib.GlobalWorkerOptions.workerSrc = setup.workerSrc;
   }
 
   async function ensureMammoth() {
