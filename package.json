@@ -1,0 +1,23 @@
+{
+  "name": "owr",
+  "private": true,
+  "version": "1.0.0",
+  "description": "One Word Reader. A static site that shows one word at a time.",
+  "scripts": {
+    "test": "node --test test/reader.test.mjs",
+    "samples": "node scripts/make-samples.mjs",
+    "vendor": "node scripts/copy-vendor.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crypto-chad111/OWR.git"
+  },
+  "license": "Apache-2.0",
+  "author": "Copyright 2026 crypto-chad111",
+  "devDependencies": {
+    "jszip": "^3.10.1",
+    "mammoth": "^1.13.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^3.11.174"
+  }
+}
