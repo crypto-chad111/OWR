@@ -7,8 +7,8 @@ import JSZip from "jszip";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 
 const require = createRequire(import.meta.url);
-const pdfjs = require("pdfjs-dist/legacy/build/pdf.js");
-pdfjs.GlobalWorkerOptions.workerSrc = require.resolve("pdfjs-dist/legacy/build/pdf.worker.js");
+const pdfjs = require("../vendor/pdf.min.js");
+pdfjs.GlobalWorkerOptions.workerSrc = require.resolve("../vendor/pdf.worker.min.js");
 
 const { tokenize, wordScale } = require("../js/tokenize.js");
 const { advance, skipBySeconds, remainingSeconds } = require("../js/timing.js");
@@ -17,7 +17,7 @@ require("../js/html-entities.js");
 const { htmlToText, decodeEntities } = require("../js/html-text.js");
 const { markdownToText } = require("../js/markdown.js");
 const { readDocument, joinPdfTextItems, messages } = require("../js/documents.js");
-const { createImportGate, loadScript } = require("../js/loader.js");
+const { createImportGate, loadScript, pdfWorkerSetup } = require("../js/loader.js");
 
 const libs = { pdfjsLib: pdfjs, mammoth, JSZip };
 
@@ -228,6 +228,24 @@ test("a pdf with a styled word does not split that word", async () => {
   const words = tokenize(text);
   assert.equal(words.some((word) => word.text === "extraordinary"), true, text);
   assert.equal(words.some((word) => word.text === "reader,"), true, text);
+});
+
+test("pdf worker is resolved from the page, and file pages keep the main-thread reader", () => {
+  const root = pdfWorkerSetup("http://localhost:8080/");
+  assert.equal(root.workerSrc, "http://localhost:8080/vendor/pdf.worker.min.js");
+  assert.deepEqual(root.scripts, ["vendor/pdf.min.js"]);
+
+  const nested = pdfWorkerSetup("https://example.com/apps/owr/index.html");
+  assert.equal(nested.workerSrc, "https://example.com/apps/owr/vendor/pdf.worker.min.js");
+  assert.deepEqual(nested.scripts, ["vendor/pdf.min.js"]);
+
+  const directory = pdfWorkerSetup("https://example.com/apps/owr/");
+  assert.equal(directory.workerSrc, "https://example.com/apps/owr/vendor/pdf.worker.min.js");
+  assert.deepEqual(directory.scripts, ["vendor/pdf.min.js"]);
+
+  const file = pdfWorkerSetup("file:///tmp/OWR/index.html");
+  assert.equal(file.workerSrc, "");
+  assert.deepEqual(file.scripts, ["vendor/pdf.worker.min.js", "vendor/pdf.min.js"]);
 });
 
 test("a newer import wins and a failed script can load again", async () => {

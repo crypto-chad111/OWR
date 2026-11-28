@@ -16,6 +16,20 @@
     };
   }
 
+  function pdfWorkerSetup(pageUrl) {
+    const page = new URL(pageUrl);
+    if (page.protocol === "file:") {
+      return {
+        workerSrc: "",
+        scripts: ["vendor/pdf.worker.min.js", "vendor/pdf.min.js"],
+      };
+    }
+    return {
+      workerSrc: new URL("vendor/pdf.worker.min.js", page).href,
+      scripts: ["vendor/pdf.min.js"],
+    };
+  }
+
   function loadScript(doc, src) {
     return new Promise(function (resolve, reject) {
       const abs = new URL(src, doc.baseURI || "http://localhost/").href;
@@ -49,7 +63,11 @@
     });
   }
 
-  const api = { createImportGate: createImportGate, loadScript: loadScript };
+  const api = {
+    createImportGate: createImportGate,
+    loadScript: loadScript,
+    pdfWorkerSetup: pdfWorkerSetup,
+  };
   root.OWR = Object.assign(root.OWR || {}, api);
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
